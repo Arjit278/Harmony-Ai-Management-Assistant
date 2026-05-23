@@ -23,10 +23,10 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD")
 # ------------------------
 ANALYSIS_FALLBACK_MODELS = [
     "llama/Llama 3.3 70B Instruct (free)",
-    "qwen/qwen3-next-80b-a3b-instruct:free",
-    "meta-llama/llama-3.2-3b-instruct:free",
     "nousresearch/hermes-2-pro-llama-3-8b",
     "openai/gpt-oss-20b:free",
+    "openai/gpt-oss-120b:free",
+    "qwen/qwen3-next-80b-a3b-instruct:free",
     "deepseek/deepseek-r1-distill-llama-70b:free"
 ]        
 
