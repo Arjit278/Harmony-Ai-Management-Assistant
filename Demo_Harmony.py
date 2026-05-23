@@ -22,11 +22,11 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD")
 # 🔥 MODEL FALLBACK LIST
 # ------------------------
 ANALYSIS_FALLBACK_MODELS = [
+    "openai/gpt-oss-20b:free",
+    "openai/gpt-oss-120b:free",
     "deepseek/deepseek-v4-flash:free",
     "llama/Llama 3.3 70B Instruct (free)",
     "google/gemma-4-31b-it:free",
-    "openai/gpt-oss-20b:free",
-    "openai/gpt-oss-120b:free",
     "qwen/qwen3-next-80b-a3b-instruct:free",
     "deepseek/deepseek-r1-distill-llama-70b:free"
 ]        
@@ -142,15 +142,8 @@ def call_model_with_fallback(prompt):
 # FLASHMIND ENGINE
 # ------------------------
 def flashmind_engine(prompt):
-    # Consolidate instructions directly inside the prompt to return all three at once
-    full_response = call_model_with_fallback(prompt)
-    
-    # Simple logic to split the response into parts, or just display it as one master report
-    return {
-        "Analysis 1": full_response,
-        "Analysis 2": "Combined in Master Report above.",
-        "Summary": "Combined in Master Report above."
-    }
+    response = call_model_with_fallback(prompt)
+    return response
     
 def extract_chart_data(text):
     lines = text.split("\n")
