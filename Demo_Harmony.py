@@ -22,6 +22,7 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD")
 # 🔥 MODEL FALLBACK LIST
 # ------------------------
 ANALYSIS_FALLBACK_MODELS = [
+    "meta-llama/llama-3.2-3b-instruct:free",
     "llama/Llama 3.3 70B Instruct (free)",
     "nousresearch/hermes-2-pro-llama-3-8b",
     "openai/gpt-oss-20b:free",
@@ -120,7 +121,7 @@ def call_model_with_fallback(prompt):
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers=headers,
                 json=payload,
-                timeout=25
+                timeout=10
             )
 
             if r.status_code != 200:
