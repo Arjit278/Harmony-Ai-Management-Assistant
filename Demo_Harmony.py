@@ -256,7 +256,7 @@ if st.button("Generate Analysis"):
         st.bar_chart(df.set_index("Cause"))
     
         st.subheader("🥧 Pie Chart")
-        fig, ax = plt.subplots()session.get
+        fig, ax = plt.subplots()
         df.set_index("Cause").plot.pie(y="Percent", autopct='%1.1f%%', ax=ax)
         ax.set_ylabel("")
         st.pyplot(fig) 
