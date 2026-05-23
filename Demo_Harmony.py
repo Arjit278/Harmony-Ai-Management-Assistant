@@ -21,15 +21,15 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD")
 # ------------------------
 # 🔥 MODEL FALLBACK LIST
 # ------------------------
+# ------------------------
+# 🔥 ACTIVE MODEL FALLBACK LIST (UPDATED FOR 2026)
+# ------------------------
 ANALYSIS_FALLBACK_MODELS = [
-    "openai/gpt-oss-20b:free",
-    "openai/gpt-oss-120b:free",
     "deepseek/deepseek-v4-flash:free",
-    "llama/Llama 3.3 70B Instruct (free)",
-    "google/gemma-4-31b-it:free",
-    "qwen/qwen3-next-80b-a3b-instruct:free",
-    "deepseek/deepseek-r1-distill-llama-70b:free"
-]        
+    "openai/gpt-oss-120b:free",
+    "openai/gpt-oss-20b:free",
+    "google/gemini-3.1-flash-lite" # A very cheap, fast, and highly reliable alternative
+]      
 
 # ------------------------
 # DEVICE ID
@@ -126,7 +126,7 @@ def call_model_with_fallback(prompt):
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers=headers,
                 json=payload,
-                timeout=4
+                timeout=12
             )
 
             if r.status_code != 200:
