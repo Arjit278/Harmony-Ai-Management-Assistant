@@ -25,6 +25,7 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD")
 # 🔥 ACTIVE MODEL FALLBACK LIST (UPDATED FOR 2026)
 # ------------------------
 ANALYSIS_FALLBACK_MODELS = [
+    "google/gemma-4-26b-a4b-it:free",
     "deepseek/deepseek-v4-flash:free",
     "openai/gpt-oss-120b:free",
     "openai/gpt-oss-20b:free",
