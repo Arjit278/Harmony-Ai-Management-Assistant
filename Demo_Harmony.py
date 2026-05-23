@@ -273,6 +273,17 @@ if st.button("Generate Analysis"):
     
         st.pyplot(fig)
      
-    
+     # Compliance & Legal Expansion
+    with st.expander("📊 2026 Tech & Model Trends & Legal Governance"):
+        st.write("- **AI Concepts:** Generated via Top Models are virtual prototype, customized and crafted by user, for prototype visualization.")
+        st.write("- **Market Refs:** Sourced via SERP to ensure engineering feasibility.")
+        st.markdown("""
+            **Zero Data Retention (ZDR) & Compliance Commitment:**
+            - **Non-Storage:** Prompts and generated designs are processed in volatile memory. 
+            - **Zero Training:** Your proprietary design logic is never used to train Omnicore & Pictator.
+            - **Encryption:** All API calls use TLS 1.3 encryption for end-to-end security.
+            - **Intellectual Property:** All software architecture, customized tool outputs, and generated visual schemas remain exclusive IP.
+            - **Jurisdiction:** All commercial and software liabilities are governed legally under the sole jurisdiction of the Gurugram Court, Haryana.
+            """)
 
    
