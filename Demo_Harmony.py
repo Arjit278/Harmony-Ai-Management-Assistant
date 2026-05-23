@@ -126,7 +126,7 @@ def call_model_with_fallback(prompt):
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers=headers,
                 json=payload,
-                timeout=10
+                timeout=4
             )
 
             if r.status_code != 200:
