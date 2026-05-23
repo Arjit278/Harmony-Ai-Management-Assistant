@@ -45,6 +45,7 @@ system_id = get_device_id()
 # ------------------------
 # LOCK SYSTEM
 # ------------------------
+@st.cache_data(ttl=300)
 def load_lock_data():
     try:
         res = requests.get(LOCK_FILE_URL)
@@ -104,6 +105,8 @@ OUTPUT FORMAT:
 # ------------------------
 # 🔥 MODEL CALL WITH FALLBACK
 # ------------------------
+session = requests.Session()
+
 def call_model_with_fallback(prompt):
     headers = {
         "Authorization": f"Bearer {OPENROUTER_KEY}",
@@ -115,9 +118,11 @@ def call_model_with_fallback(prompt):
             payload = {
                 "model": model,
                 "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 1200,
+                "temperature": 0.4
             }
-
-            r = requests.post(
+            
+            r = session.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers=headers,
                 json=payload,
@@ -208,12 +213,6 @@ with st.sidebar:
             st.success("All cleared")
 
 
-# ------------------------
-# LOCK CHECK
-# ------------------------
-if is_locked(system_id, lock_data):
-    st.error("🚫 Access restricted. Contact admin.")
-    st.stop()
 
 # ------------------------
 # MAIN UI
@@ -231,7 +230,7 @@ if uploaded_file is not None:
         else:
             df_upload = pd.read_excel(uploaded_file)
         # Convert first 2000 characters of data to text context
-        file_context = df_upload.to_string(index=False)[:2000] 
+        file_context = df_upload.head(20).to_csv(index=False)
         st.success("File attached and data extracted.")
     except Exception as e:
         st.error(f"Error reading file: {e}")
@@ -257,7 +256,7 @@ if st.button("Generate Analysis"):
         st.bar_chart(df.set_index("Cause"))
     
         st.subheader("🥧 Pie Chart")
-        fig, ax = plt.subplots()
+        fig, ax = plt.subplots()requests.get
         df.set_index("Cause").plot.pie(y="Percent", autopct='%1.1f%%', ax=ax)
         ax.set_ylabel("")
         st.pyplot(fig) 
@@ -296,4 +295,4 @@ if st.button("Generate Analysis"):
         ax.set_ylabel("")
         st.pyplot(fig)
 
-    register_lock(system_id, lock_data)
+   
