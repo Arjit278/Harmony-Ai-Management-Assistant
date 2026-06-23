@@ -85,7 +85,8 @@ Additional Context from File: {context}
 
 1. Identify root causes with % (total = 100)
 2. Use physics, chemistry, engineering logic
-3. Provide real-world industry examples (2025–2026)
+3. Provid real world industry solutions (2026)
+4. Provide real-world industry examples (2025–2026)
 
 OUTPUT FORMAT:
 
@@ -119,7 +120,7 @@ def call_model_with_fallback(prompt):
             payload = {
                 "model": model,
                 "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 1200,
+                "max_tokens": 2000,
                 "temperature": 0.4
             }
             
