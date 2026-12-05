@@ -1,5 +1,5 @@
 # ⚡ Flashmind Analyzer — Full RAG + Single Engine
-# Author: Arjit | Flashmind Systems © 2025
+# Author: Arjit | Flashmind Systems © 2026
 #
 # Design commitments:
 # - One configured engine and one model response per analysis.
@@ -941,7 +941,7 @@ with st.expander("📊 Technology, Data Handling & Governance"):
 st.markdown("""
 <hr>
 <div style="text-align:center;font-size:13px;color:gray;">
-    © 2025 Flashmind Systems. All Rights Reserved.<br>
+    © 2026 Flashmind Systems. All Rights Reserved.<br>
     Flashmind Analyzer can make mistakes. Validate critical outputs.
 </div>
 """, unsafe_allow_html=True)
