@@ -505,7 +505,7 @@ def flashmind_engine(prompt):
                     "role": "system",
                     "content": (
                         "You are a rigorous, evidence-led analyst. Produce one "
-                        "complete, each point report. Return one final response."
+                        "complete, concise 12 mandatory points report. Return one final response."
                     )
                 },
                 {"role": "user", "content": prompt}
