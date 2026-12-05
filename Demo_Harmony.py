@@ -401,13 +401,14 @@ Show the analysis, evidence, causal links and gaps. Do not apply both unless sel
 4. ROOT CAUSE AND CONTRIBUTION
 Provide a table with cause, direct/indirect evidence, contribution share, confidence,
 business consequence and corrective lever. Avoid double counting. Explain whether
-shares are measured, model-estimated or provisional.
+shares are measured, model-estimated or provisional. Graphs and Pie-charts with proper display of name & % of problems. 
+
 
 5. RECOMMENDATIONS AND OPTIONS
 Rank recommendations by impact, feasibility, cost, time-to-value, risk and dependency.
 Include a recommended option, credible alternatives, rejected trade-offs and
 conditions that would change the decision. Quantify expected benefits only when
-supported; otherwise give formulas and data needed.
+supported; otherwise give formulas and data needed. 
 
 6. DETAILED RESPONSE TO EACH PRIORITY PROBLEM
 For every item in the Problem Register, explain: why it occurs, how it propagates,
@@ -422,7 +423,7 @@ target, calculation/formula, time horizon, confidence and assumptions. Do not fa
 currency amounts, percentages or performance improvements.
 
 8.5 REAL-WORLD EXAMPLES AND CASE STUDIES
-Provide exactly 26 concise but substantive real-world examples relevant to the
+Provide exactly 5-10 concise but substantive real-world examples relevant to the
 subject or its closest transferable domains. Use identifiable organisations,
 programmes or documented events where confidently known. For each include:
 organisation/case, problem, intervention, reported or defensibly described outcome,
@@ -434,7 +435,7 @@ mix of directly relevant and cross-industry analogues and explain transfer limit
 
 9. IMPLEMENTATION ROADMAP
 Immediate (0–30 days), near-term (31–60), medium-term (61–90) and longer-term actions.
-Show owner, deliverable, dependencies, resources, KPI and decision gate.
+Show owner, deliverable, dependencies, resources, KPI and decision gate. Graphs and Pie-charts
 
 10. KPI AND CONTROL SYSTEM
 Define leading/lagging indicators, formulas, data source, cadence, owner, target-setting
