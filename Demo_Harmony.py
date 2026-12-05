@@ -393,16 +393,7 @@ basis. Do not claim statistical certainty without data.
 
 3. SELECTED METHODOLOGY
 Apply {methodology} rigorously and specifically as per selected one display that only strictly:
-- 5 Whys: show all five causal levels and distinguish verified causes from hypotheses.
-- Fishbone: classify causes under relevant people, machine, method, material,
-  measurement, environment and management categories.
-- SWOT.
-- DMAIC.
-- BCG Matrix.
-- Porter's Five Forces.
-- Iceberg Model.
-- Pareto (80/20).
-- User-defined.  
+ 
 Show the analysis, evidence, causal links and gaps. Do not apply both unless selected.
 
 4. ROOT CAUSE AND CONTRIBUTION
