@@ -38,7 +38,7 @@ LOCK_DURATION_DAYS = 30
 ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "")
 
 # Model catalogue is kept directly in this script — no model list in secrets.
-# The user selects ONE model in the sidebar for each analysis.
+# Backend model selection and fallback are automatic; no model picker is shown.
 MODEL_OPTIONS = [
     "openai/gpt-oss-20b",
     "google/gemini-3.1-flash-lite",
@@ -335,133 +335,105 @@ def run_rag_retrieval(topic, user_comment, doer_comment, methodology, file_conte
 # PROMPT BUILDER — SINGLE COMPLETE REPORT
 # ------------------------
 def build_prompt(
-    topic,
-    context,
-    user_comment,
-    doer_comment,
-    user_priority,
-    methodology,
-    rag_context,
-    source_filename=""
+    topic, context, user_comment, doer_comment, user_priority,
+    methodology, rag_context, source_filename=""
 ):
     doer_priority = 100 - user_priority
-
     return f"""
-You are Arjit's Theory: a rigorous, multidisciplinary problem-solving and
-business decision intelligence method. Produce ONE integrated, detailed,
-decision-ready report. Never mention model routing or technical orchestration.
+You are Arjit's Theory, an evidence-led problem-solving and decision
+intelligence engine. Produce ONE integrated report within the 3,500-token
+response budget. Be concise, specific and complete. Keep all 12 numbered
+sections. Use compact tables and avoid repetition.
 
-SUBJECT
-{topic}
+SUBJECT: {topic}
+METHOD: {methodology}
+REQUESTER VIEW: {user_comment or "Not provided"}
+DOER VIEW: {doer_comment or "Not provided"}
+PERSPECTIVE WEIGHTS: Requester {user_priority}% | Doer {doer_priority}%
+UPLOADED FILE: {source_filename or "None"}
+USER CONTEXT: {context or "None supplied"}
 
-SELECTED METHOD
-{methodology}
-
-REQUESTER VIEW
-{user_comment or "Not provided"}
-
-IMPLEMENTER / DOER VIEW
-{doer_comment or "Not provided"}
-
-PERSPECTIVE WEIGHTS
-Requester {user_priority}% | Doer {doer_priority}%
-
-UPLOADED SOURCE
-{source_filename or "No file uploaded"}
-
-USER CONTEXT
-{context or "No additional context supplied."}
-
-RAG-RETRIEVED EVIDENCE
-Treat these passages as primary evidence. Reference them as [Retrieved passage 1],
-[Retrieved passage 2], etc. Never invent source content.
+RETRIEVED SOURCE EVIDENCE:
 {rag_context}
 
-MANDATORY REPORT STRUCTURE
+REPORT — RETAIN ALL 12 SECTIONS
 
 1. EXECUTIVE DECISION BRIEF
-State the problem, business significance, key findings, most material root causes,
-recommended direction and expected impact. Separate evidence from inference.
+Problem, business significance, key evidence, principal causes, recommended
+direction and expected impact. Distinguish facts from inference.
 
-2. PROBLEM REGISTER — COMPLETE 100% VIEW
-Create a ranked table of the material problem areas. Include: problem, mechanism,
-evidence, severity, likelihood, priority score, estimated share of total problem
-burden (%), confidence and what would validate it. Where evidence is incomplete,
-label allocations as provisional hypotheses, not measured facts. If a percentage
-distribution is used, make the shares add to exactly 100% and explain the allocation
-basis. Do not claim statistical certainty without data.
+2. PROBLEM REGISTER — 100% VIEW
+Rank material problems in a compact table: problem, evidence, severity,
+priority, estimated share (%), confidence and validation needed. Shares must
+total exactly 100% when allocated. Mark unsupported allocations provisional,
+never measured facts.
 
 3. SELECTED METHODOLOGY
-Apply {methodology} rigorously and specifically as per selected one display that only strictly:
- 
-Show the analysis, evidence, causal links and gaps. Do not apply both unless selected.
+Apply ONLY {methodology}. Show causal logic, evidence and gaps. For 5 Whys,
+show the linked why-chain; for Fishbone, group causes under relevant categories.
 
 4. ROOT CAUSE AND CONTRIBUTION
-Provide a table with cause, direct/indirect evidence, contribution share, confidence,
-business consequence and corrective lever. Avoid double counting. Explain whether
-shares are measured, model-estimated or provisional. Graphs and Pie-charts with proper display of name & % of problems. 
-
+Table: cause, evidence, contribution (%), confidence, consequence and corrective
+lever. Avoid double counting. State whether shares are measured or estimated.
 
 5. RECOMMENDATIONS AND OPTIONS
-Rank recommendations by impact, feasibility, cost, time-to-value, risk and dependency.
-Include a recommended option, credible alternatives, rejected trade-offs and
-conditions that would change the decision. Quantify expected benefits only when
-supported; otherwise give formulas and data needed. 
+Rank practical actions by impact, feasibility, cost, time-to-value, risk and
+dependencies. State the preferred option, alternatives and trade-offs. Quantify
+only where evidence permits; otherwise give a formula or data requirement.
 
-6. DETAILED RESPONSE TO EACH PRIORITY PROBLEM
-For every item in the Problem Register, explain: why it occurs, how it propagates,
-who/what is affected, immediate containment, corrective solution, systemic prevention,
-owner, timeline, resources, measurable acceptance criteria and residual risk.
-Do not leave a listed problem without a corresponding response.
+6. RESPONSE TO EACH PRIORITY PROBLEM
+Address every problem in section 2: cause, propagation, affected area,
+containment, corrective action, prevention, owner, timing, acceptance KPI and
+residual risk. Keep each response proportionate to its importance.
 
 7. IMPACT ASSESSMENT
-Assess financial, customer, operational, quality, productivity, delivery, people,
-technology, regulatory/safety and strategic impact where relevant. Include baseline,
-target, calculation/formula, time horizon, confidence and assumptions. Do not fabricate
-currency amounts, percentages or performance improvements.
+Cover relevant financial, customer, operational, quality, productivity,
+delivery, people, technology, regulatory/safety and strategic effects. Give
+baseline, target, formula, horizon and confidence where available. Do not invent
+values.
 
-8.5 REAL-WORLD EXAMPLES AND CASE STUDIES
-Provide exactly 5-10 concise but substantive real-world examples relevant to the
-subject or its closest transferable domains. Use identifiable organisations,
-programmes or documented events where confidently known. For each include:
-organisation/case, problem, intervention, reported or defensibly described outcome,
-transferable lesson and relevance to this analysis. Distinguish documented outcomes
-from qualitative lessons. Never invent exact impact figures, dates or citations.
-If a case's numerical impact cannot be verified from available knowledge, say
-"quantitative impact not established here" rather than fabricate it. Include a
-mix of directly relevant and cross-industry analogues and explain transfer limits.
+8. FIVE REAL-WORLD CASE STUDIES
+Give exactly five identifiable organisations/programmes relevant to the issue.
+For each: problem, intervention, known outcome, lesson and relevance. Do not
+invent figures, dates or citations; label unverified quantitative impact.
 
 9. IMPLEMENTATION ROADMAP
-Immediate (0–30 days), near-term (31–60), medium-term (61–90) and longer-term actions.
-Show owner, deliverable, dependencies, resources, KPI and decision gate. Graphs and Pie-charts
+Immediate (0–30), near-term (31–60), medium-term (61–90) and longer-term:
+action, owner, deliverable, dependency, KPI and decision gate.
 
 10. KPI AND CONTROL SYSTEM
-Define leading/lagging indicators, formulas, data source, cadence, owner, target-setting
-method and escalation trigger. Include feedback loops to verify sustained improvement.
+Define leading/lagging KPIs with formula, source, cadence, owner, target-setting
+method and escalation trigger. Include a feedback loop.
 
-11. RISK, ASSUMPTIONS AND EVIDENCE GAPS
-List delivery risks, unintended consequences, confidence, mitigation and the missing
-data required to turn provisional estimates into measured results.
+11. RISKS, ASSUMPTIONS AND EVIDENCE GAPS
+List material risks, assumptions, confidence, mitigation and missing evidence
+needed to validate estimates.
 
 12. FINAL DECISION REGISTER
-List decisions required now, recommended choice, rationale, accountable role and
+Decisions needed now, recommended choice, rationale, accountable role and
 urgency. End with the single highest-priority next action.
 
+CHART DATA — MACHINE-READABLE
+At the end, provide these two optional datasets using exactly the markers below.
+Use one cause per line as "Cause name: 25%". Include only percentages already
+shown in sections 2 and 4. Each dataset must total 100%; if defensible shares
+are unavailable, write "UNAVAILABLE" between its markers. Never fabricate.
+
+[PROBLEM_ALLOCATION]
+Cause name: 25%
+[/PROBLEM_ALLOCATION]
+[ROOT_CAUSE_CONTRIBUTION]
+Cause name: 25%
+[/ROOT_CAUSE_CONTRIBUTION]
+
 QUALITY RULES
-- Detailed, structured, executive-ready; use clear headings, compact readable tables
-  and numbered recommendations.
-- Quantify the problem register to a 100% allocation where defensible; label
-  provisional allocations explicitly and never disguise estimates as facts.
-- Address every problem with a corresponding recommendation and impact assessment.
-- Exactly 5 case examples; factual integrity is more important than invented precision.
-- No fabricated citations, data, benchmark, dates, savings or outcomes.
-- complete report with above 12 points in concise or detailed formatr. but complete 12 points displayed.
-- Explicitly distinguish source evidence, known real-world examples, inference and
-  assumptions. Cite uploaded evidence with passage labels.
-- No model names or backend details. One complete final report only.
+- Keep all 12 sections, concise but sufficiently detailed for decisions.
+- Every priority problem must have a corresponding response and KPI.
+- Separate source evidence, case-study knowledge, inference and assumptions.
+- Cite uploaded evidence as [Retrieved passage 1], etc.
+- Never fabricate data, citations, benchmarks, savings or outcomes.
+- No model names, routing details or technical orchestration in the report.
 """
-
-
 
 
 # ------------------------
@@ -469,7 +441,7 @@ QUALITY RULES
 # ------------------------
 def flashmind_engine(prompt):
     """
-    Try the selected model first, then the remaining in-code models in order.
+    Try configured backend models sequentially.
     Each attempt uses the same complete prompt. The first valid response is
     returned; later models are used only if an earlier request fails.
     """
@@ -485,7 +457,7 @@ def flashmind_engine(prompt):
         "X-Title": "Flashmind Analyzer"
     }
 
-    # Selected model is primary; all other in-code models are automatic fallbacks.
+    # First configured model is primary; remaining models are automatic fallbacks.
     model_sequence = list(MODEL_OPTIONS)
     failures = []
 
@@ -547,70 +519,75 @@ def flashmind_engine(prompt):
 # ------------------------
 # CHART EXTRACTION
 # ------------------------
-def extract_chart_data(text):
-    """Extract contribution percentages only from the root-cause table."""
+def extract_chart_dataset(report_text, dataset_name):
+    """Read only the explicit chart dataset supplied at the end of the report."""
+    pattern = rf"\[{re.escape(dataset_name)}\](.*?)\[/{re.escape(dataset_name)}\]"
+    match = re.search(pattern, str(report_text), flags=re.IGNORECASE | re.DOTALL)
+    if not match:
+        return []
+    body = match.group(1).strip()
+    if not body or "UNAVAILABLE" in body.upper():
+        return []
+
     rows = []
-    in_table = False
-    for line in str(text).splitlines():
-        low = line.lower()
-        if "root-cause and contribution analysis" in low or "root cause and contribution analysis" in low:
-            in_table = True
-            continue
-        if not in_table:
-            continue
-        if "|" not in line:
-            if rows and line.strip():
-                break
-            continue
+    for line in body.splitlines():
+        line = line.strip().lstrip("-*• ").strip()
+        item = re.match(r"(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*%", line)
+        if item:
+            label, value = item.group(1).strip(), float(item.group(2))
+            if label and 0 <= value <= 100:
+                rows.append((label, value))
 
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        joined = " ".join(cells).lower()
-        if "cause" in joined and ("contribution" in joined or "estimated" in joined):
-            continue
-        if all(re.fullmatch(r":?-{2,}:?", cell or "-") for cell in cells):
-            continue
-        if len(cells) >= 3 and cells[0]:
-            match = re.search(r"(\d+(?:\.\d+)?)\s*%", " ".join(cells[1:]))
-            if match:
-                value = float(match.group(1))
-                if 0 <= value <= 100:
-                    rows.append((cells[0], value))
-        elif rows:
-            break
-
-    deduped = {}
-    for label, value in rows:
-        deduped[label] = value
-    return list(deduped.items())[:8]
+    if len(rows) < 2 or not math.isclose(sum(v for _, v in rows), 100.0, abs_tol=0.6):
+        return []
+    return rows
 
 
-def render_charts(text):
-    chart_data = extract_chart_data(text)
-    if not chart_data:
+def render_one_chart(title, rows, chart_mode):
+    if not rows:
+        st.caption(f"{title}: no complete, validated 100% allocation was supplied.")
         return
 
-    df = pd.DataFrame(chart_data, columns=["Cause", "Estimated contribution (%)"])
-    st.markdown("### 📊 Root-Cause Contribution")
-    st.caption("Visualisation of percentages explicitly stated in the report; estimates are not measured facts.")
+    labels = [name for name, _ in rows]
+    values = [value for _, value in rows]
+    if chart_mode in ("Bar graph", "Both"):
+        fig, ax = plt.subplots(figsize=(9, max(3.5, len(rows) * 0.48)), constrained_layout=True)
+        ax.barh(labels[::-1], values[::-1])
+        ax.set_xlabel("Contribution (%)")
+        ax.set_xlim(0, max(100, max(values) * 1.08))
+        ax.set_title(title + " — Bar graph")
+        ax.grid(axis="x", alpha=0.25)
+        st.pyplot(fig, use_container_width=True)
+        plt.close(fig)
 
-    st.bar_chart(
-        df.set_index("Cause"),
-        use_container_width=True
-    )
-
-    if len(chart_data) >= 2:
+    if chart_mode in ("Pie chart", "Both"):
         fig, ax = plt.subplots(figsize=(8, 5), constrained_layout=True)
-        ax.pie(
-            df["Estimated contribution (%)"],
-            labels=df["Cause"],
-            autopct="%1.1f%%",
-            startangle=90,
-            textprops={"fontsize": 9}
-        )
-        ax.set_title("Estimated contribution by cause", fontsize=12, pad=14)
+        ax.pie(values, labels=labels, autopct="%1.1f%%", startangle=90,
+               textprops={"fontsize": 9})
+        ax.set_title(title + " — Pie chart")
         ax.axis("equal")
         st.pyplot(fig, use_container_width=True)
         plt.close(fig)
+
+
+def render_charts(report_text, chart_mode="Both"):
+    st.markdown("### 📊 Analysis charts")
+    st.caption(
+        "Charts use only percentages explicitly provided in the report. "
+        "Provisional allocations remain estimates, not measured facts."
+    )
+    problem_rows = extract_chart_dataset(report_text, "PROBLEM_ALLOCATION")
+    cause_rows = extract_chart_dataset(report_text, "ROOT_CAUSE_CONTRIBUTION")
+
+    if not problem_rows and not cause_rows:
+        st.info("Charts appear when the report contains complete, validated percentage allocations.")
+        return
+    if problem_rows:
+        st.markdown("**Problem allocation — Section 2**")
+        render_one_chart("Problem allocation", problem_rows, chart_mode)
+    if cause_rows:
+        st.markdown("**Root-cause contribution — Section 4**")
+        render_one_chart("Root-cause contribution", cause_rows, chart_mode)
 
 
 # ------------------------
@@ -782,26 +759,20 @@ with priority_col2:
 # ------------------------
 # PROBLEM-SOLVING METHOD
 # ------------------------
-st.markdown("### 🧩 Problem-Solving Methodology")
-methodology_options = [
-    "5 Whys",
-    "Fishbone (Ishikawa)",
-    "SWOT",
-    "DMAIC",
-    "BCG Matrix",
-    "Porter's Five Forces",
-    "Iceberg Model",
-    "Pareto (80/20)",
-    "User-defined"
-]
-
 with st.sidebar:
     st.markdown("### 🧩 Problem-Solving Method")
     methodology = st.selectbox(
         "Select methodology",
-        ["5 Whys", "Fishbone (Ishikawa)", "SWOT", "DMAIC", "BCG Matrix", "Porter's Five Forces", "Iceberg Model", "Pareto (80/20)", "User-defined"],
+        ["5 Whys", "Fishbone (Ishikawa)"],
         index=0,
-        help="Choose the problem-solving framework for this analysis."
+        help="Choose one method for this analysis."
+    )
+    st.markdown("### 📊 Chart display")
+    chart_mode = st.selectbox(
+        "Chart format",
+        ["Bar graph", "Pie chart", "Both"],
+        index=2,
+        help="Charts appear only when a complete 100% allocation is supplied."
     )
 
 
@@ -866,11 +837,12 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
     st.session_state["flashmind_result"] = result
     st.session_state["flashmind_topic"] = topic
     st.session_state["flashmind_engine_name"] = "Arjit's Theory"
+    st.session_state["flashmind_chart_mode"] = chart_mode
 
     st.markdown("---")
     st.subheader("🧠 Arjit's Theory — Problem Solving with RAG-Optimized Processing")
     st.markdown(result)
-    render_charts(result)
+    render_charts(result, chart_mode)
 
     # Do not expose fallback attempts or backend routing diagnostics in the UI.
     st.caption(f"Analysis completed in {duration} seconds")
@@ -892,32 +864,10 @@ elif st.session_state.get("flashmind_result"):
     st.markdown("---")
     st.subheader("🧠 Arjit's Theory — Problem Solving with RAG-Optimized Processing")
     st.markdown(st.session_state["flashmind_result"])
-
-    render_charts(st.session_state["flashmind_result"])
-        chart_data = extract_chart_data(result)
-    
-    if chart_data:
-    
-        df = pd.DataFrame(chart_data, columns=["Cause", "Percent"])
-    
-        st.subheader("📊 Bar Chart")
-        st.bar_chart(df.set_index("Cause"))
-    
-        st.subheader("🥧 Pie Chart")
-    
-        fig, ax = plt.subplots(figsize=(7,7))
-    
-        df.set_index("Cause").plot.pie(
-            y="Percent",
-            autopct='%1.1f%%',
-            ax=ax
-        )
-    
-        ax.set_ylabel("")
-    
-        st.pyplot(fig)
-     
-
+    render_charts(
+        st.session_state["flashmind_result"],
+        st.session_state.get("flashmind_chart_mode", "Both")
+    )
     st.download_button(
         "⬇️ Download Complete Analysis",
         data=st.session_state["flashmind_result"].encode("utf-8"),
