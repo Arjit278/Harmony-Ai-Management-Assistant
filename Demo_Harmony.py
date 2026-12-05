@@ -505,12 +505,12 @@ def flashmind_engine(prompt):
                     "role": "system",
                     "content": (
                         "You are a rigorous, evidence-led analyst. Produce one "
-                        "complete, detailed report. Return one final response."
+                        "complete, each point report. Return one final response."
                     )
                 },
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 2950,
+            "max_tokens": 3500,
             "temperature": 0.25
         }
 
