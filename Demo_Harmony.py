@@ -421,7 +421,7 @@ technology, regulatory/safety and strategic impact where relevant. Include basel
 target, calculation/formula, time horizon, confidence and assumptions. Do not fabricate
 currency amounts, percentages or performance improvements.
 
-8. 26 REAL-WORLD EXAMPLES AND CASE STUDIES
+8.5 REAL-WORLD EXAMPLES AND CASE STUDIES
 Provide exactly 26 concise but substantive real-world examples relevant to the
 subject or its closest transferable domains. Use identifiable organisations,
 programmes or documented events where confidently known. For each include:
