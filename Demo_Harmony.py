@@ -12,6 +12,7 @@ import streamlit as st
 import requests
 import json
 import hashlib
+import hmac
 import uuid
 from datetime import datetime, timedelta
 import os
@@ -36,6 +37,7 @@ LOCK_API_KEY = st.secrets.get("LOCK_API_KEY", "")
 LOCK_FILE_URL = "https://api.github.com/gists/7cd8a2b265c34b1592e88d1d5b863a8a"
 LOCK_DURATION_DAYS = 30
 ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "")
+USER_PASSWORD = st.secrets.get("USER_PASSWORD", "")
 
 # Model catalogue is kept directly in this script — no model list in secrets.
 # Backend model selection and fallback are automatic; no model picker is shown.
@@ -599,6 +601,43 @@ st.set_page_config(
     layout="wide"
 )
 
+# ------------------------
+# USER LOGIN — SECRET-BASED ACCESS GATE
+# ------------------------
+if "user_authenticated" not in st.session_state:
+    st.session_state["user_authenticated"] = False
+
+if not USER_PASSWORD:
+    st.error("Login is not configured. Add USER_PASSWORD to Streamlit secrets.")
+    st.stop()
+
+if not st.session_state["user_authenticated"]:
+    st.markdown(
+        "<div style='text-align:center;font-size:28px;font-weight:700;'>"
+        "⚡ Flashmind Analyzer</div>"
+        "<div style='text-align:center;color:#64748b;margin-bottom:24px;'>"
+        "Arjit's Theory · Secure Login</div>",
+        unsafe_allow_html=True
+    )
+    with st.form("flashmind_user_login", clear_on_submit=True):
+        entered_password = st.text_input("User Password", type="password")
+        login_submitted = st.form_submit_button(
+            "Login", type="primary", use_container_width=True
+        )
+
+    if login_submitted:
+        if hmac.compare_digest(entered_password, USER_PASSWORD):
+            st.session_state["user_authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Incorrect password. Please try again.")
+    st.stop()
+
+with st.sidebar:
+    if st.button("Log out", use_container_width=True):
+        st.session_state["user_authenticated"] = False
+        st.rerun()
+
 st.markdown("""
 <style>
 .main-title {
@@ -883,7 +922,7 @@ elif st.session_state.get("flashmind_result"):
 # ------------------------
 with st.expander("📊 Technology, Data Handling & Governance"):
     st.markdown("""
-- **Backend model resilience:** Multiple configured models are attempted sequentially in the backend. Model selection and fallback diagnostics are not exposed to users; only Arjit's Theory is displayed.
+- **Access control:** A user password is read from Streamlit secrets; login is required before the application is shown. Logout ends the current session.\n- **Backend model resilience:** Multiple configured models are attempted sequentially in the backend. Model selection and fallback diagnostics are not exposed to users; only Arjit's Theory is displayed.
 - **RAG retrieval:** Uploaded data is processed in application memory, split
   into overlapping passages, indexed with TF-IDF vectors and ranked using
   cosine similarity before being added to the model prompt.
