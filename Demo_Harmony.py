@@ -35,10 +35,13 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "")
 
 # Exactly one model is used. Set OPENROUTER_MODEL in Streamlit secrets
 # if you want to change the single configured model.
-OPENROUTER_MODEL = st.secrets.get(
-    "OPENROUTER_MODEL",
-    "google/gemma-4-26b-a4b-it:free"
-)
+OPENROUTER_MODEL = = [
+    "google/gemma-4-26b-a4b-it:free",
+    "deepseek/deepseek-v4-flash:free",
+    "openai/gpt-oss-120b:free",
+    "openai/gpt-oss-20b:free",
+    "google/gemini-3.1-flash-lite" # A very cheap, fast, and highly reliable alternative
+]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 session = requests.Session()
