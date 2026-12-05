@@ -510,7 +510,7 @@ def flashmind_engine(prompt):
                 },
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 2800,
+            "max_tokens": 2950,
             "temperature": 0.25
         }
 
