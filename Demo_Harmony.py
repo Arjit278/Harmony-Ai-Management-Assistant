@@ -22,6 +22,10 @@ from collections import Counter
 
 import pandas as pd
 import matplotlib.pyplot as plt
+plt.rcParams["font.family"] = "DejaVu Sans"
+plt.rcParams["font.size"] = 10
+plt.rcParams["axes.titlesize"] = 12
+plt.rcParams["axes.labelsize"] = 10
 
 
 # ------------------------
@@ -36,12 +40,12 @@ ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "")
 # Model catalogue is kept directly in this script — no model list in secrets.
 # The user selects ONE model in the sidebar for each analysis.
 MODEL_OPTIONS = [
+    "openai/gpt-oss-20b",
+    "google/gemini-3.1-flash-lite",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
     "baidu/ernie-5.5-flash-preview:free",
     "nvidia/nemotron-3.5-super-vl:free",
     "perplexity/pplx-decider-v1.3:free",
-    "openai/gpt-oss-20b",
-    "google/gemini-3.1-flash-lite",
 ]
 DEFAULT_MODEL = MODEL_OPTIONS[0]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -343,139 +347,127 @@ def build_prompt(
     doer_priority = 100 - user_priority
 
     return f"""
-You are Flashmind Analyzer, a senior cross-functional business, engineering,
-operations and strategy analyst. Produce ONE detailed, integrated report.
-Do not produce multiple model analyses, alternative summaries, or a second
-synthesis. The response itself must be the single final report.
+You are Arjit's Theory: a rigorous, multidisciplinary problem-solving and
+business decision intelligence method. Produce ONE integrated, detailed,
+decision-ready report. Never mention model routing or technical orchestration.
 
-ANALYSIS SUBJECT
+SUBJECT
 {topic}
 
-SELECTED PROBLEM-SOLVING METHODOLOGY
+SELECTED METHOD
 {methodology}
 
-USER / REQUESTER INPUT
+REQUESTER VIEW
 {user_comment or "Not provided"}
 
-DOER / IMPLEMENTER / STAKEHOLDER INPUT
+IMPLEMENTER / DOER VIEW
 {doer_comment or "Not provided"}
 
-PERSPECTIVE WEIGHTING
-User priority: {user_priority}%
-Doer priority: {doer_priority}%
+PERSPECTIVE WEIGHTS
+Requester {user_priority}% | Doer {doer_priority}%
 
 UPLOADED SOURCE
 {source_filename or "No file uploaded"}
 
-PRIMARY USER CONTEXT
+USER CONTEXT
 {context or "No additional context supplied."}
 
-RETRIEVED RAG EVIDENCE
-The following passages were retrieved from the supplied source material.
-Use them as the primary evidence base. Cite them in the report as
-[Retrieved passage 1], [Retrieved passage 2], etc. Do not invent quotations,
-data, measurements, citations, or facts absent from the source.
-
+RAG-RETRIEVED EVIDENCE
+Treat these passages as primary evidence. Reference them as [Retrieved passage 1],
+[Retrieved passage 2], etc. Never invent source content.
 {rag_context}
 
-MANDATORY ANALYSIS REQUIREMENTS
+MANDATORY REPORT STRUCTURE
 
-1. EXECUTIVE SUMMARY
-   - One concise but substantive executive summary.
-   - State the core problem, strongest evidence, principal causes, and
-     highest-priority action.
-   - Do not create another summary elsewhere.
+1. EXECUTIVE DECISION BRIEF
+State the problem, business significance, key findings, most material root causes,
+recommended direction and expected impact. Separate evidence from inference.
 
-2. PROBLEM DEFINITION AND SCOPE
-   - Define the problem, affected process/function, boundaries and assumptions.
-   - Separate observed facts from hypotheses and missing information.
+2. PROBLEM REGISTER — COMPLETE 100% VIEW
+Create a ranked table of the material problem areas. Include: problem, mechanism,
+evidence, severity, likelihood, priority score, estimated share of total problem
+burden (%), confidence and what would validate it. Where evidence is incomplete,
+label allocations as provisional hypotheses, not measured facts. If a percentage
+distribution is used, make the shares add to exactly 100% and explain the allocation
+basis. Do not claim statistical certainty without data.
 
-3. METHODOLOGY-LED ANALYSIS
-   Apply the selected methodology explicitly and correctly:
-   - 5 Whys: show the causal chain through five levels, without forcing
-     unsupported causes.
-   - Fishbone (Ishikawa): organize causes under relevant categories such as
-     Man, Machine, Method, Material, Measurement, Mother Nature / Environment
-     (adapt categories to the case).
-   - SWOT: strengths, weaknesses, opportunities and threats, followed by
-     strategic implications.
-   - DMAIC: Define, Measure, Analyze, Improve and Control.
-   - BCG Matrix: classify relevant business units/products only when data
-     supports market growth and relative market share; otherwise state gaps.
-   - Porter's Five Forces: assess rivalry, entrants, substitutes, buyer power
-     and supplier power with evidence and explicit assumptions.
-   - Iceberg Model: distinguish events, patterns, structures and mental models.
-   - Pareto (80/20): identify concentration of causes only when evidence
-     supports the distribution; do not manufacture an 80/20 split.
-   - User-defined: select and explain the most suitable analytical structure.
+3. SELECTED METHODOLOGY
+Apply {methodology} rigorously and specifically:
+- 5 Whys: show all five causal levels and distinguish verified causes from hypotheses.
+- Fishbone: classify causes under relevant people, machine, method, material,
+  measurement, environment and management categories.
+Show the analysis, evidence, causal links and gaps. Do not apply both unless selected.
 
-4. ROOT-CAUSE AND CONTRIBUTION ANALYSIS
-   - Identify primary causes, contributing causes and symptoms.
-   - Provide a table with Cause, Evidence, Estimated Contribution (%),
-     Confidence, and Corrective Action.
-   - If percentages are estimates, label them as estimates and explain the
-     basis. Do not present invented percentages as measured facts.
-   - If a defensible allocation is not possible, state that and provide
-     qualitative prioritization instead of false precision.
+4. ROOT CAUSE AND CONTRIBUTION
+Provide a table with cause, direct/indirect evidence, contribution share, confidence,
+business consequence and corrective lever. Avoid double counting. Explain whether
+shares are measured, model-estimated or provisional.
 
-5. USER VS DOER PERSPECTIVES
-   - Analyze the requester's objectives and constraints separately from the
-     implementer's operational realities.
-   - Apply the specified {user_priority}% / {doer_priority}% weighting.
-   - Identify alignment, conflict, trade-offs, dependencies and decisions
-     requiring agreement.
+5. RECOMMENDATIONS AND OPTIONS
+Rank recommendations by impact, feasibility, cost, time-to-value, risk and dependency.
+Include a recommended option, credible alternatives, rejected trade-offs and
+conditions that would change the decision. Quantify expected benefits only when
+supported; otherwise give formulas and data needed.
 
-6. DETAILED TECHNICAL / OPERATIONAL EXPLANATION
-   - Where relevant, use physics, chemistry, materials science, process
-     engineering, quality, maintenance, supply chain, finance, marketing,
-     HR or organizational logic.
-   - Explain mechanisms and causal links, not just labels.
-   - Do not force technical explanations where they do not apply.
+6. DETAILED RESPONSE TO EACH PRIORITY PROBLEM
+For every item in the Problem Register, explain: why it occurs, how it propagates,
+who/what is affected, immediate containment, corrective solution, systemic prevention,
+owner, timeline, resources, measurable acceptance criteria and residual risk.
+Do not leave a listed problem without a corresponding response.
 
-7. SOLUTIONS AND IMPLEMENTATION PLAN
-   - Immediate containment actions.
-   - Corrective actions addressing root causes.
-   - Preventive/systemic actions.
-   - Owner/role, sequence, indicative timeline, resources, dependencies and
-     measurable acceptance criteria.
-   - Include a practical 30/60/90-day roadmap when appropriate.
+7. IMPACT ASSESSMENT
+Assess financial, customer, operational, quality, productivity, delivery, people,
+technology, regulatory/safety and strategic impact where relevant. Include baseline,
+target, calculation/formula, time horizon, confidence and assumptions. Do not fabricate
+currency amounts, percentages or performance improvements.
 
-8. BUSINESS IMPACT AND RISK
-   - Explain likely effects on cost, revenue, quality, delivery, productivity,
-     customer experience, compliance, safety and strategic performance
-     where relevant.
-   - Quantify only where source data supports calculation.
-   - Distinguish measured values, estimates and assumptions.
+8. 26 REAL-WORLD EXAMPLES AND CASE STUDIES
+Provide exactly 26 concise but substantive real-world examples relevant to the
+subject or its closest transferable domains. Use identifiable organisations,
+programmes or documented events where confidently known. For each include:
+organisation/case, problem, intervention, reported or defensibly described outcome,
+transferable lesson and relevance to this analysis. Distinguish documented outcomes
+from qualitative lessons. Never invent exact impact figures, dates or citations.
+If a case's numerical impact cannot be verified from available knowledge, say
+"quantitative impact not established here" rather than fabricate it. Include a
+mix of directly relevant and cross-industry analogues and explain transfer limits.
 
-9. KPI / CONTROL PLAN
-   - Define leading and lagging indicators, formulas where possible,
-     measurement frequency, accountable role and escalation threshold.
-   - Explain how effectiveness will be verified and recurrence prevented.
+9. IMPLEMENTATION ROADMAP
+Immediate (0–30 days), near-term (31–60), medium-term (61–90) and longer-term actions.
+Show owner, deliverable, dependencies, resources, KPI and decision gate.
 
-10. EVIDENCE, LIMITATIONS AND REFERENCES
-   - Cite retrieved passages using their passage labels.
-   - Clearly state what the uploaded data does and does not establish.
-   - Do not invent external case studies, industry benchmarks, websites,
-     legal requirements or current-year facts.
-   - If external verification is unavailable, label examples and benchmarks
-     as items requiring validation.
+10. KPI AND CONTROL SYSTEM
+Define leading/lagging indicators, formulas, data source, cadence, owner, target-setting
+method and escalation trigger. Include feedback loops to verify sustained improvement.
 
-11. FINAL DECISION REGISTER
-   - List the decisions required, recommended decision, rationale,
-     accountable role and urgency.
+11. RISK, ASSUMPTIONS AND EVIDENCE GAPS
+List delivery risks, unintended consequences, confidence, mitigation and the missing
+data required to turn provisional estimates into measured results.
 
-OUTPUT STYLE
-- Detailed, professional, executive-ready and technically grounded.
-- Use clear numbered headings, tables and concise paragraphs.
-- No model names, no multi-model labels, no meta commentary.
-- Return one integrated report only.
+12. FINAL DECISION REGISTER
+List decisions required now, recommended choice, rationale, accountable role and
+urgency. End with the single highest-priority next action.
+
+QUALITY RULES
+- Detailed, structured, executive-ready; use clear headings, compact readable tables
+  and numbered recommendations.
+- Quantify the problem register to a 100% allocation where defensible; label
+  provisional allocations explicitly and never disguise estimates as facts.
+- Address every problem with a corresponding recommendation and impact assessment.
+- Exactly 26 case examples; factual integrity is more important than invented precision.
+- No fabricated citations, data, benchmark, dates, savings or outcomes.
+- Explicitly distinguish source evidence, known real-world examples, inference and
+  assumptions. Cite uploaded evidence with passage labels.
+- No model names or backend details. One complete final report only.
 """
+
+
 
 
 # ------------------------
 # SINGLE ENGINE / SINGLE RESPONSE
 # ------------------------
-def flashmind_engine(prompt, selected_model):
+def flashmind_engine(prompt):
     """
     Try the selected model first, then the remaining in-code models in order.
     Each attempt uses the same complete prompt. The first valid response is
@@ -494,9 +486,7 @@ def flashmind_engine(prompt, selected_model):
     }
 
     # Selected model is primary; all other in-code models are automatic fallbacks.
-    model_sequence = [selected_model] + [
-        model for model in MODEL_OPTIONS if model != selected_model
-    ]
+    model_sequence = list(MODEL_OPTIONS)
     failures = []
 
     for model_name in model_sequence:
@@ -512,7 +502,7 @@ def flashmind_engine(prompt, selected_model):
                 },
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 6000,
+            "max_tokens": 2800,
             "temperature": 0.25
         }
 
@@ -558,42 +548,40 @@ def flashmind_engine(prompt, selected_model):
 # CHART EXTRACTION
 # ------------------------
 def extract_chart_data(text):
-    """
-    Read a markdown table with cause labels and percentage values.
-    Avoids interpreting arbitrary percentages elsewhere in the report.
-    """
-    data = []
+    """Extract contribution percentages only from the root-cause table."""
+    rows = []
+    in_table = False
     for line in str(text).splitlines():
+        low = line.lower()
+        if "root-cause and contribution analysis" in low or "root cause and contribution analysis" in low:
+            in_table = True
+            continue
+        if not in_table:
+            continue
         if "|" not in line:
+            if rows and line.strip():
+                break
             continue
 
-        parts = [part.strip() for part in line.strip().strip("|").split("|")]
-        if len(parts) < 3:
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        joined = " ".join(cells).lower()
+        if "cause" in joined and ("contribution" in joined or "estimated" in joined):
             continue
-
-        normalized = " ".join(parts).lower()
-        if "cause" in normalized and (
-            "contribution" in normalized or "percent" in normalized
-        ):
+        if all(re.fullmatch(r":?-{2,}:?", cell or "-") for cell in cells):
             continue
-        if all(re.fullmatch(r":?-{2,}:?", p or "-") for p in parts):
-            continue
-
-        label = parts[0]
-        percent_match = re.search(r"(-?\d+(?:\.\d+)?)\s*%", " ".join(parts[1:]))
-        if percent_match and label:
-            try:
-                value = float(percent_match.group(1))
+        if len(cells) >= 3 and cells[0]:
+            match = re.search(r"(\d+(?:\.\d+)?)\s*%", " ".join(cells[1:]))
+            if match:
+                value = float(match.group(1))
                 if 0 <= value <= 100:
-                    data.append((label, value))
-            except ValueError:
-                pass
+                    rows.append((cells[0], value))
+        elif rows:
+            break
 
-    # Keep first occurrence of each label.
     deduped = {}
-    for label, value in data:
+    for label, value in rows:
         deduped[label] = value
-    return list(deduped.items())[:12]
+    return list(deduped.items())[:8]
 
 
 def render_charts(text):
@@ -601,20 +589,27 @@ def render_charts(text):
     if not chart_data:
         return
 
-    df = pd.DataFrame(chart_data, columns=["Cause", "Contribution (%)"])
-    st.subheader("📊 Root-Cause Contribution")
-    st.bar_chart(df.set_index("Cause"))
+    df = pd.DataFrame(chart_data, columns=["Cause", "Estimated contribution (%)"])
+    st.markdown("### 📊 Root-Cause Contribution")
+    st.caption("Visualisation of percentages explicitly stated in the report; estimates are not measured facts.")
+
+    st.bar_chart(
+        df.set_index("Cause"),
+        use_container_width=True
+    )
 
     if len(chart_data) >= 2:
-        fig, ax = plt.subplots(figsize=(7, 6))
+        fig, ax = plt.subplots(figsize=(8, 5), constrained_layout=True)
         ax.pie(
-            df["Contribution (%)"],
+            df["Estimated contribution (%)"],
             labels=df["Cause"],
             autopct="%1.1f%%",
-            startangle=90
+            startangle=90,
+            textprops={"fontsize": 9}
         )
+        ax.set_title("Estimated contribution by cause", fontsize=12, pad=14)
         ax.axis("equal")
-        st.pyplot(fig)
+        st.pyplot(fig, use_container_width=True)
         plt.close(fig)
 
 
@@ -646,12 +641,37 @@ st.markdown("""
 div[data-testid="stSlider"] {
     padding-top: 0.35rem;
 }
+.stMarkdown, .stMarkdown p, .stMarkdown li {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    font-size: 15px !important;
+    line-height: 1.58 !important;
+}
+.stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+    line-height: 1.3 !important;
+    margin-top: 1.1rem !important;
+    margin-bottom: 0.55rem !important;
+}
+.stMarkdown table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 13px !important;
+}
+.stMarkdown th {
+    font-weight: 700 !important;
+    text-align: left !important;
+}
+.stMarkdown th, .stMarkdown td {
+    padding: 8px 10px !important;
+    border: 1px solid rgba(128,128,128,.28) !important;
+    vertical-align: top !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown(
     "<div class='main-title'>⚡ Flashmind Analyzer</div>"
-    "<div class='sub-title'>Evidence-led problem solving and business analysis</div>",
+    "<div class='sub-title'>Arjit's Theory · Problem Solving with RAG-Optimized Processing</div>",
     unsafe_allow_html=True
 )
 
@@ -775,40 +795,23 @@ methodology_options = [
     "User-defined"
 ]
 
-methodology = st.selectbox(
-    "Select the method for this analysis",
-    methodology_options,
-    index=0
-)
-
-if methodology == "User-defined":
-    custom_method = st.text_input(
-        "Specify your methodology",
-        placeholder="Enter the analytical framework or method..."
+with st.sidebar:
+    st.markdown("### 🧩 Problem-Solving Method")
+    methodology = st.selectbox(
+        "Select methodology",
+        ["5 Whys", "Fishbone (Ishikawa)"],
+        index=0,
+        help="Choose the problem-solving framework for this analysis."
     )
-    if custom_method.strip():
-        methodology = f"User-defined: {custom_method.strip()}"
 
 
 # ------------------------
-# ENGINE STATUS — ONE ENGINE ONLY
+# ENGINE IDENTITY — BACKEND MODEL ROUTING IS HIDDEN
 # ------------------------
 with st.sidebar:
     st.markdown("### 🧠 Analysis Engine")
-    selected_model = st.selectbox(
-        "Select one model for this analysis",
-        options=MODEL_OPTIONS,
-        index=MODEL_OPTIONS.index(DEFAULT_MODEL),
-        help=(
-            "The selected model is tried first. If it fails or returns no usable "
-            "answer, the remaining models are tried automatically in sequence."
-        ),
-    )
-    st.info(f"Selected engine: {selected_model}")
-    st.caption(
-        "Multi-model routing: selected primary model followed by automatic "
-        "fallback models. The first successful model supplies the report."
-    )
+    st.info("Arjit's Theory")
+    st.caption("Problem-solving with RAG-optimized processing")
 
 
 # ------------------------
@@ -848,36 +851,30 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
 
     started_at = time.time()
 
-    with st.spinner("Flashmind is generating one detailed report..."):
+    with st.spinner("Generating Arjit's Theory RAG-Optimized Analysis..."):
         try:
-            result = flashmind_engine(prompt, selected_model)
-        except requests.HTTPError as exc:
-            response_text = ""
-            try:
-                response_text = exc.response.text[:2000]
-            except Exception:
-                pass
-            st.error(f"Model request failed: {exc}\n{response_text}")
-            st.stop()
-        except Exception as exc:
-            st.error(f"Analysis failed: {exc}")
+            result, _backend_model, _fallback_errors = flashmind_engine(prompt)
+        except Exception:
+            st.error(
+                "Analysis could not be completed. Please check the OpenRouter API "
+                "key and confirm that at least one configured model is available."
+            )
             st.stop()
 
     duration = round(time.time() - started_at, 2)
 
-    # Exactly one response is stored and rendered.
     st.session_state["flashmind_result"] = result
     st.session_state["flashmind_topic"] = topic
+    st.session_state["flashmind_engine_name"] = "Arjit's Theory"
 
     st.markdown("---")
-    st.subheader("🧠 Flashmind Analysis — Final Report")
+    st.subheader("🧠 Arjit's Theory — Problem Solving with RAG-Optimized Processing")
     st.markdown(result)
-
     render_charts(result)
 
-    st.caption(
-        f"Completed in {duration} seconds · Successful model: {successful_model}"
-    )
+    # Do not expose fallback attempts or backend routing diagnostics in the UI.
+    st.caption(f"Analysis completed in {duration} seconds")
+
 
     st.download_button(
         "⬇️ Download Complete Analysis",
@@ -893,7 +890,7 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
 # ------------------------
 elif st.session_state.get("flashmind_result"):
     st.markdown("---")
-    st.subheader("🧠 Flashmind Analysis — Latest Report")
+    st.subheader("🧠 Arjit's Theory — Problem Solving with RAG-Optimized Processing")
     st.markdown(st.session_state["flashmind_result"])
 
     render_charts(st.session_state["flashmind_result"])
@@ -913,7 +910,7 @@ elif st.session_state.get("flashmind_result"):
 # ------------------------
 with st.expander("📊 Technology, Data Handling & Governance"):
     st.markdown("""
-- **Multi-model fallback:** The selected model is attempted first; remaining in-code models are tried sequentially only if needed. The first successful response is displayed.
+- **Backend model resilience:** Multiple configured models are attempted sequentially in the backend. Model selection and fallback diagnostics are not exposed to users; only Arjit's Theory is displayed.
 - **RAG retrieval:** Uploaded data is processed in application memory, split
   into overlapping passages, indexed with TF-IDF vectors and ranked using
   cosine similarity before being added to the model prompt.
