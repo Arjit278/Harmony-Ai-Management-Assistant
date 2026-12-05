@@ -372,7 +372,7 @@ never measured facts.
 
 3. SELECTED METHODOLOGY
 Apply ONLY {methodology}. Show causal logic, evidence and gaps. For 5 Whys,
-show the linked why-chain; for Fishbone, group causes under relevant categories.
+show the linked why-chain; for Fishbone, group causes under relevant categories and others.
 
 4. ROOT CAUSE AND CONTRIBUTION
 Table: cause, evidence, contribution (%), confidence, consequence and corrective
@@ -802,7 +802,7 @@ with st.sidebar:
     st.markdown("### 🧩 Problem-Solving Method")
     methodology = st.selectbox(
         "Select methodology",
-        ["5 Whys", "Fishbone (Ishikawa)"],
+        ["5 Whys", "Fishbone (Ishikawa)", "SWOT", "DMAIC", "BCG Matrix", "Porter's Five Forces", "Iceberg Model", "Pareto (80/20)", "User-defined",],
         index=0,
         help="Choose one method for this analysis."
     )
