@@ -807,7 +807,7 @@ with st.sidebar:
     st.markdown("### 🧩 Problem-Solving Method")
     methodology = st.selectbox(
         "Select methodology",
-        ["5 Whys", "Fishbone (Ishikawa)"],
+        ["5 Whys", "Fishbone (Ishikawa)", "SWOT", "DMAIC", "BCG Matrix", "Porter's Five Forces", "Iceberg Model", "Pareto (80/20)", "User-defined"],
         index=0,
         help="Choose the problem-solving framework for this analysis."
     )
