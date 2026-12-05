@@ -453,8 +453,9 @@ QUALITY RULES
 - Quantify the problem register to a 100% allocation where defensible; label
   provisional allocations explicitly and never disguise estimates as facts.
 - Address every problem with a corresponding recommendation and impact assessment.
-- Exactly 26 case examples; factual integrity is more important than invented precision.
+- Exactly 5 case examples; factual integrity is more important than invented precision.
 - No fabricated citations, data, benchmark, dates, savings or outcomes.
+- complete report with above 12 points in concise or detailed formatr. but complete 12 points displayed.
 - Explicitly distinguish source evidence, known real-world examples, inference and
   assumptions. Cite uploaded evidence with passage labels.
 - No model names or backend details. One complete final report only.
@@ -893,6 +894,29 @@ elif st.session_state.get("flashmind_result"):
     st.markdown(st.session_state["flashmind_result"])
 
     render_charts(st.session_state["flashmind_result"])
+        chart_data = extract_chart_data(result)
+    
+    if chart_data:
+    
+        df = pd.DataFrame(chart_data, columns=["Cause", "Percent"])
+    
+        st.subheader("📊 Bar Chart")
+        st.bar_chart(df.set_index("Cause"))
+    
+        st.subheader("🥧 Pie Chart")
+    
+        fig, ax = plt.subplots(figsize=(7,7))
+    
+        df.set_index("Cause").plot.pie(
+            y="Percent",
+            autopct='%1.1f%%',
+            ax=ax
+        )
+    
+        ax.set_ylabel("")
+    
+        st.pyplot(fig)
+     
 
     st.download_button(
         "⬇️ Download Complete Analysis",
