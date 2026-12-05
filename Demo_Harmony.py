@@ -33,16 +33,17 @@ LOCK_FILE_URL = "https://api.github.com/gists/7cd8a2b265c34b1592e88d1d5b863a8a"
 LOCK_DURATION_DAYS = 30
 ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "")
 
-# Exactly one model is used. Set OPENROUTER_MODEL in Streamlit secrets
-# if you want to change the single configured model.
-OPENROUTER_MODEL = [
+# Model catalogue is kept directly in this script — no model list in secrets.
+# The user selects ONE model in the sidebar for each analysis.
+MODEL_OPTIONS = [
     "nvidia/nemotron-3-ultra-550b-a55b:free",
     "baidu/ernie-5.5-flash-preview:free",
     "nvidia/nemotron-3.5-super-vl:free",
     "perplexity/pplx-decider-v1.3:free",
     "openai/gpt-oss-20b",
-    "google/gemini-3.1-flash-lite" # A very cheap, fast, and highly reliable alternative
+    "google/gemini-3.1-flash-lite",
 ]
+DEFAULT_MODEL = MODEL_OPTIONS[0]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 session = requests.Session()
@@ -474,7 +475,12 @@ OUTPUT STYLE
 # ------------------------
 # SINGLE ENGINE / SINGLE RESPONSE
 # ------------------------
-def flashmind_engine(prompt):
+def flashmind_engine(prompt, selected_model):
+    """
+    Try the selected model first, then the remaining in-code models in order.
+    Each attempt uses the same complete prompt. The first valid response is
+    returned; later models are used only if an earlier request fails.
+    """
     if not OPENROUTER_KEY:
         raise RuntimeError(
             "OPENROUTER_KEY is missing. Add it to Streamlit secrets."
@@ -487,51 +493,65 @@ def flashmind_engine(prompt):
         "X-Title": "Flashmind Analyzer"
     }
 
-    payload = {
-        "model": OPENROUTER_MODEL,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are a rigorous, evidence-led analyst. Produce one "
-                    "complete report in one response. Never create multiple "
-                    "analyses or a separate second summary."
+    # Selected model is primary; all other in-code models are automatic fallbacks.
+    model_sequence = [selected_model] + [
+        model for model in MODEL_OPTIONS if model != selected_model
+    ]
+    failures = []
+
+    for model_name in model_sequence:
+        payload = {
+            "model": model_name,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a rigorous, evidence-led analyst. Produce one "
+                        "complete, detailed report. Return one final response."
+                    )
+                },
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": 6000,
+            "temperature": 0.25
+        }
+
+        try:
+            response = session.post(
+                OPENROUTER_URL,
+                headers=headers,
+                json=payload,
+                timeout=180
+            )
+            response.raise_for_status()
+
+            data = response.json()
+            choices = data.get("choices", [])
+            if not choices:
+                raise RuntimeError(
+                    f"No choices returned: {data.get('error', data)}"
                 )
-            },
-            {"role": "user", "content": prompt}
-        ],
-        "max_tokens": 6000,
-        "temperature": 0.25
-    }
 
-    response = session.post(
-        OPENROUTER_URL,
-        headers=headers,
-        json=payload,
-        timeout=180
+            content = choices[0].get("message", {}).get("content", "")
+            if isinstance(content, list):
+                content = "\\n".join(
+                    part.get("text", "")
+                    for part in content
+                    if isinstance(part, dict)
+                )
+
+            content = str(content).strip()
+            if not content:
+                raise RuntimeError("The model returned an empty response.")
+
+            return content, model_name, failures
+
+        except Exception as exc:
+            failures.append(f"{model_name}: {str(exc)[:500]}")
+
+    raise RuntimeError(
+        "All configured models failed. " + " | ".join(failures)
     )
-    response.raise_for_status()
-
-    data = response.json()
-    choices = data.get("choices", [])
-    if not choices:
-        raise RuntimeError(
-            f"The configured model returned no choices: {data.get('error', data)}"
-        )
-
-    content = choices[0].get("message", {}).get("content", "")
-    if isinstance(content, list):
-        content = "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict)
-        )
-
-    content = str(content).strip()
-    if not content:
-        raise RuntimeError("The configured model returned an empty response.")
-
-    return content
 
 
 # ------------------------
@@ -775,10 +795,19 @@ if methodology == "User-defined":
 # ------------------------
 with st.sidebar:
     st.markdown("### 🧠 Analysis Engine")
-    st.info(f"Single engine: {OPENROUTER_MODEL}")
+    selected_model = st.selectbox(
+        "Select one model for this analysis",
+        options=MODEL_OPTIONS,
+        index=MODEL_OPTIONS.index(DEFAULT_MODEL),
+        help=(
+            "The selected model is tried first. If it fails or returns no usable "
+            "answer, the remaining models are tried automatically in sequence."
+        ),
+    )
+    st.info(f"Selected engine: {selected_model}")
     st.caption(
-        "One configured model call produces one complete report. "
-        "No parallel models, fallback model chain or second summarizer."
+        "Multi-model routing: selected primary model followed by automatic "
+        "fallback models. The first successful model supplies the report."
     )
 
 
@@ -794,33 +823,17 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
         st.error("OPENROUTER_KEY is not configured in Streamlit secrets.")
         st.stop()
 
-    with st.spinner("Building the retrieval index and retrieving relevant evidence..."):
-        try:
-            rag_result = run_rag_retrieval(
-                topic=topic,
-                user_comment=user_comment,
-                doer_comment=doer_comment,
-                methodology=methodology,
-                file_context=file_context
-            )
-        except Exception as exc:
-            st.error(f"RAG retrieval failed: {exc}")
-            st.stop()
-
-    with st.expander("RAG retrieval details", expanded=False):
-        st.write(f"**Source chunks indexed:** {rag_result['chunk_count']}")
-        st.write(f"**Relevant passages retrieved:** {rag_result['retrieved_count']}")
-        if rag_result["retrieved"]:
-            for index, item in enumerate(rag_result["retrieved"], start=1):
-                st.markdown(
-                    f"**Retrieved passage {index}** · relevance {item['score']}"
-                )
-                st.write(item["text"])
-        else:
-            st.info(
-                "No distinct passages matched. The analysis will use the "
-                "problem statement and comments supplied above."
-            )
+    try:
+        rag_result = run_rag_retrieval(
+            topic=topic,
+            user_comment=user_comment,
+            doer_comment=doer_comment,
+            methodology=methodology,
+            file_context=file_context
+        )
+    except Exception:
+        st.error("The analysis could not be prepared. Please check the uploaded data and try again.")
+        st.stop()
 
     prompt = build_prompt(
         topic=topic,
@@ -837,7 +850,7 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
 
     with st.spinner("Flashmind is generating one detailed report..."):
         try:
-            result = flashmind_engine(prompt)
+            result = flashmind_engine(prompt, selected_model)
         except requests.HTTPError as exc:
             response_text = ""
             try:
@@ -862,10 +875,8 @@ if st.button("⚡ Generate Analysis", type="primary", use_container_width=True):
 
     render_charts(result)
 
-    st.info(
-        f"Completed in {duration} seconds · "
-        f"{rag_result['retrieved_count']} retrieved passages · "
-        f"one engine / one response"
+    st.caption(
+        f"Completed in {duration} seconds · Successful model: {successful_model}"
     )
 
     st.download_button(
@@ -902,7 +913,7 @@ elif st.session_state.get("flashmind_result"):
 # ------------------------
 with st.expander("📊 Technology, Data Handling & Governance"):
     st.markdown("""
-- **Single response:** One configured model generates the complete report.
+- **Multi-model fallback:** The selected model is attempted first; remaining in-code models are tried sequentially only if needed. The first successful response is displayed.
 - **RAG retrieval:** Uploaded data is processed in application memory, split
   into overlapping passages, indexed with TF-IDF vectors and ranked using
   cosine similarity before being added to the model prompt.
