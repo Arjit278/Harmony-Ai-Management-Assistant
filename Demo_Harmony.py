@@ -392,7 +392,7 @@ distribution is used, make the shares add to exactly 100% and explain the alloca
 basis. Do not claim statistical certainty without data.
 
 3. SELECTED METHODOLOGY
-Apply {methodology} rigorously and specifically:
+Apply {methodology} rigorously and specifically as per selected one display that only strictly:
 - 5 Whys: show all five causal levels and distinguish verified causes from hypotheses.
 - Fishbone: classify causes under relevant people, machine, method, material,
   measurement, environment and management categories.
